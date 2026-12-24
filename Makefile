@@ -6,10 +6,31 @@ OPENGL ?= 33
 ifeq ($(filter $(OPENGL),33 43),)
 $(error OPENGL must be 33 or 43)
 endif
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Darwin)
+# GLFW selects Cocoa from __APPLE__. rglfw.c includes Objective-C sources, and
+# the macOS OpenGL framework stops at 4.1, so compute shaders are unavailable.
+ifeq ($(OPENGL),43)
+$(error OPENGL=43 is not available on macOS; use OPENGL=33)
+endif
+GLFW_PLATFORM :=
+RGLFW_LANG := -x objective-c
+XVFB :=
+MODULES_OS := gl_macos
+# Match the deployment target that Blood links with, so the objects raise no warnings.
+MACOS_MIN ?= 15.0
+else
+GLFW_PLATFORM := -D_GLFW_X11
+XVFB := xvfb-run -a
+MODULES_OS :=
+endif
 CFLAGS ?= -O2
+ifeq ($(UNAME_S),Darwin)
+CFLAGS += -mmacosx-version-min=$(MACOS_MIN)
+endif
 CPPFLAGS += -I$(SRC) -I$(SRC)/external/glfw/include -DPLATFORM_DESKTOP_GLFW \
-            -DGRAPHICS_API_OPENGL_$(OPENGL) -D_GLFW_X11 -DSUPPORT_CAMERA_SYSTEM=0
-MODULES := mesh core rglfw rtextures text audio platform layout safe pixels texture callbacks
+            -DGRAPHICS_API_OPENGL_$(OPENGL) $(GLFW_PLATFORM) -DSUPPORT_CAMERA_SYSTEM=0
+MODULES := mesh core rglfw rtextures text audio platform layout safe pixels texture callbacks $(MODULES_OS)
 OBJECTS := $(addprefix $(BUILD)/,$(addsuffix .o,$(MODULES)))
 DEMO := $(BUILD)/raylib-demo
 EXAMPLES := $(BUILD)/raylib-examples
@@ -42,8 +63,9 @@ $(BUILD)/config: FORCE
 	@rm -f $@.tmp
 
 vpath %.c native $(SRC)
+$(BUILD)/rglfw.o: LANG_FLAGS := $(RGLFW_LANG)
 $(BUILD)/%.o: %.c $(BUILD)/config
-	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu99 -fPIC -ffunction-sections -fdata-sections -MMD -MP -c $< -o $@
+	$(CC) $(LANG_FLAGS) $(CPPFLAGS) $(CFLAGS) -std=gnu99 -fPIC -ffunction-sections -fdata-sections -MMD -MP -c $< -o $@
 
 -include $(OBJECTS:.o=.d)
 
@@ -83,10 +105,10 @@ capture: examples
 	python3 tools/capture_examples.py $(CAPTURE)
 
 smoke: build
-	xvfb-run -a ./$(DEMO) --smoke $(if $(filter 43,$(OPENGL)),--compute)
-	xvfb-run -a ./$(DEMO) --one-frame
+	$(XVFB) ./$(DEMO) --smoke $(if $(filter 43,$(OPENGL)),--compute)
+	$(XVFB) ./$(DEMO) --one-frame
 	ALSA_CONFIG_PATH="$(CURDIR)/tools/asound.conf" ./$(DEMO) --audio
-	xvfb-run -a sh -ec 'for name in $(STUDIES) gallery; do ./$(DEMO) --$$name --one-frame; done'
+	$(XVFB) sh -ec 'for name in $(STUDIES) gallery; do ./$(DEMO) --$$name --one-frame; done'
 
 # Serialize Blood commands sharing the workspace store, even with make -j.
 verify: backend

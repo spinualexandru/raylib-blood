@@ -73,6 +73,11 @@ void brl_extensions(void) { if (platform.handle) rlLoadExtensions((void *)glfwGe
 
 // GLFW copies the icon pixels before returning. Both slices are call-scoped.
 void brl_window_icons(const int *sizes, size_t dims, unsigned char *pixels, size_t bytes) {
+    // Cocoa windows have no icons; the Dock icon comes from the app bundle. GLFW would report an error.
+#if defined(__APPLE__)
+    (void)sizes; (void)dims; (void)pixels; (void)bytes;
+    return;
+#else
     if (!platform.handle || dims % 2 || dims/2 > INT32_MAX) return;
     if (!dims) { glfwSetWindowIcon(platform.handle, 0, NULL); return; }
     GLFWimage *icons = calloc(dims/2, sizeof(*icons));
@@ -86,6 +91,7 @@ void brl_window_icons(const int *sizes, size_t dims, unsigned char *pixels, size
     }
     glfwSetWindowIcon(platform.handle, (int)(dims/2), icons);
     free(icons);
+#endif
 }
 
 bool brl_clipboard_pixels(unsigned char *pixels, size_t n, int w, int h, int format, int mips) {

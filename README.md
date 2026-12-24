@@ -1,6 +1,6 @@
 # raylib-blood
 
-A Blood 0.0.19 port of [raylib 6.5-dev](https://github.com/raysan5/raylib/tree/19358c40d7bd5bccc1e89676cd445aa78e94795b) for Linux desktops using GLFW, X11 and OpenGL.
+A Blood 0.0.19 port of [raylib 6.5-dev](https://github.com/raysan5/raylib/tree/19358c40d7bd5bccc1e89676cd445aa78e94795b) for Linux and macOS desktops using GLFW and OpenGL. Linux uses X11; macOS uses Cocoa.
 
 The library exposes all 943 functions in the five headers listed below. **No Blood source, example or test requires `std.Unsafe`.** Applications grant `raylib.Backend` for native operations. The **required C backend** builds from the pinned raylib source tree. The [API index](api.tsv) maps every upstream function to its Blood name and implementation. An entry marked `backend` goes through a generated Blood wrapper.
 
@@ -15,7 +15,7 @@ The library exposes all 943 functions in the five headers listed below. **No Blo
 
 Blood implements the frame loop, input polling, recording and replay, cameras, math, gestures, shapes, collisions, CPU image processing, text layout, texture management, procedural meshes, animation, model drawing, wave conversion, audio controls and much of rlgl. Blood implementations can call native primitives like OpenGL, stb and miniaudio.
 
-The backend provides platform initialization and callbacks, some window operations, shared renderer state, GL setup and batch submission, the built-in font, format decoders, audio mixing and music streaming. It builds from source without a system raylib installation. The tested platform is Linux x86-64. Other platforms and the complete upstream example collection remain unported.
+The backend provides platform initialization and callbacks, some window operations, shared renderer state, GL setup and batch submission, the built-in font, format decoders, audio mixing and music streaming. It builds from source without a system raylib installation. The tested platforms are Linux x86-64 and macOS on Apple silicon. Other platforms and the complete upstream example collection remain unported.
 
 ## Run the examples
 
@@ -23,7 +23,7 @@ The backend provides platform initialization and callbacks, some window operatio
 
 Run `make gallery` to open the six interactive examples. Use the arrow keys and Enter, click a thumbnail, or press 1 through 6. Escape returns to the gallery. The [example guide](examples/README.md) includes controls, source, full-size screenshots, videos and instructions for network play.
 
-Install [Blood 0.0.19](https://github.com/anomalyco/blood/releases), Clang 16 or newer, Make, Python 3.10 or newer and the development libraries for X11 and OpenGL. On Ubuntu the following packages also provide the headless test tools.
+Install [Blood 0.0.19](https://github.com/anomalyco/blood/releases), Clang 16 or newer, Make, Python 3.10 or newer and the development libraries for X11 and OpenGL. On macOS, the Xcode Command Line Tools (`xcode-select --install`) supply Clang, Make and the OpenGL, Cocoa and CoreAudio frameworks; no X11 packages are needed. On Ubuntu the following packages also provide the headless test tools.
 
 ```sh
 sudo apt-get install build-essential clang python3 git libx11-dev libxrandr-dev \
@@ -39,7 +39,7 @@ make -j3 gallery
 
 The original Wave Field demo is still available through `make demo`. Press **Space** to pause, **Left** and **Right** to rotate the camera, and **Escape** to exit. Wave Field builds its scene at runtime and needs no asset files.
 
-OpenGL 3.3 is the default. Use `make -j3 OPENGL=43 verify` for the OpenGL 4.3 build and its compute shader test. Keep `OPENGL=43` on subsequent Make commands to retain that configuration.
+OpenGL 3.3 is the default. Use `make -j3 OPENGL=43 verify` for the OpenGL 4.3 build and its compute shader test. Keep `OPENGL=43` on subsequent Make commands to retain that configuration. macOS provides OpenGL only up to 4.1, so the Makefile rejects `OPENGL=43` there.
 
 ## Use the library
 
@@ -126,7 +126,7 @@ make -j3 verify
 | `make verify-safety` | Audits Blood sources and callback templates. Runs an external client, then checks that invalid private calls, field writes, moves and borrows fail to compile. |
 | `make verify-api` | Builds a separate consumer with no FFI declaration, checks all 943 linked symbols with `nm` and runs it with the device calls guarded. |
 | `make compare` | Compares 14,016 math cases with the C header, 571 image cases byte for byte with the C module, plus file, trace and mixer callbacks. The audio test uses the ALSA null device. |
-| `make smoke` | Runs window, input, rendering, shader and framebuffer checks under Xvfb, then opens the launcher and each example for one frame. Uses ALSA's null device for audio. |
+| `make smoke` | Runs window, input, rendering, shader and framebuffer checks under Xvfb, then opens the launcher and each example for one frame. Uses ALSA's null device for audio. On macOS, runs the same checks on the desktop display without Xvfb. |
 | `make verify` | Runs all the checks above. |
 
 The tests exercise selected behaviors. Linking every function does not establish runtime equivalence on every driver, codec or physical device. The default configuration follows the upstream codec switches. Lint reports advisory notes about record copies and adjacent arguments of the same type.

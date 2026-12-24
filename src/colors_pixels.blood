@@ -46,7 +46,7 @@ priv fn gray_color(gray: u8, alpha: u8) -> Color {
     Color { r: gray, g: gray, b: gray, a: alpha }
 }
 
-// The byte layout of packed and floating-point pixels on raylib's Linux/x86-64 backend.
+// The byte layout of packed and floating-point pixels on raylib's desktop GLFW backend.
 priv fn read_rgba(p: [u8]) -> Color {
     Color { r: p[0], g: p[1], b: p[2], a: p[3] }
 }

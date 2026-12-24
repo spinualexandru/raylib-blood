@@ -1,4 +1,4 @@
-// Ported from rcore.c and platforms/rcore_desktop_glfw.c for X11.
+// Ported from rcore.c and platforms/rcore_desktop_glfw.c for GLFW (X11 or Cocoa).
 namespace raylib
 
 @repr(C) @derive(Copy)

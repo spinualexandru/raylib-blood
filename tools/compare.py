@@ -130,8 +130,10 @@ def compare(source):
         ))
         (work / "package.blood").write_text(manifest.replace("symbols: [", f"symbols: [\n            {symbols}"))
         raymath(source, work)
+        # Blood computes each operation separately. Apple clang on arm64 otherwise fuses a*b+c
+        # into FMA, which moves the reference results past the 1e-5 parity tolerance.
         for path in (work / "reference.c", FIXTURES / "images.c", FIXTURES / "audio.c"):
-            subprocess.run(["clang", "-O2", "-I", source, "-c", path, "-o", path.stem + ".o"],
+            subprocess.run(["clang", "-O2", "-ffp-contract=off", "-I", source, "-c", path, "-o", path.stem + ".o"],
                            check=True, cwd=work)
         # Do not replace the implementation's audio.o in the archive.
         (work / "audio.o").rename(work / "callback_test.o")

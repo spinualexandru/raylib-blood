@@ -281,6 +281,7 @@ manifest += """        ]
             libs: ["raylib_backend"]
         }
         linux: Link { libs: ["GL", "m", "pthread", "dl", "rt", "X11"] }
+        macos: Link { frameworks: ["OpenGL", "Cocoa", "IOKit", "CoreAudio", "CoreVideo", "QuartzCore"] }
     }
 }
 """

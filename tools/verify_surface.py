@@ -122,7 +122,8 @@ def verify():
         # Keep symbol checks independent of whether the guards run. Blood 0.0.19
         # mangles names as blood$<package>_<namespace>.<function>$<hash>.
         symbols = subprocess.check_output(["nm", "--defined-only", binary], text=True)
-        linked = set(re.findall(r"\bblood\$raylib_raylib\.(\w+)\$", symbols))
+        # macOS prefixes C-visible symbols with an underscore, so allow an optional one.
+        linked = set(re.findall(r"\s_?blood\$raylib_raylib\.(\w+)\$", symbols))
         missing = set(expected) - linked
         if missing:
             raise RuntimeError(f"public symbols missing from the linked binary: {sorted(missing)}")

@@ -1,5 +1,6 @@
-// Ported from rlgl.h for the Linux OpenGL 3.3 core profile. libGL dispatches
-// these calls to the current desktop context.
+// Ported from rlgl.h for the OpenGL 3.3 core profile. The system OpenGL library
+// (libGL on Linux, the OpenGL framework on macOS) dispatches these calls to the
+// current desktop context.
 namespace raylib
 
 priv const GL_BLEND: u32 = 0x0be2
